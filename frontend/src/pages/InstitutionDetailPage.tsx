@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
+import Avatar from "../components/Avatar";
 import {
   ACADEMIC_LEVELS,
   ACADEMIC_LEVEL_LABELS,
@@ -267,7 +268,21 @@ function InfoSection({
             )}
             <p className="muted">Commercial en charge : {institution.owner?.name ?? "non assigné"}</p>
             {institution.notes && <p>{institution.notes}</p>}
-            <button className="btn secondary" style={{ marginTop: 8 }} onClick={startEdit}>
+            <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 8, marginBottom: 8 }}>
+              {institution.createdByUser && (
+                <span className="avatar-name muted" style={{ fontSize: 12 }}>
+                  <Avatar name={institution.createdByUser.name} id={institution.createdByUser.id} size={20} />
+                  Ajouté par {institution.createdByUser.name}
+                </span>
+              )}
+              {institution.updatedByUser && institution.updatedByUser.id !== institution.createdByUser?.id && (
+                <span className="avatar-name muted" style={{ fontSize: 12 }}>
+                  <Avatar name={institution.updatedByUser.name} id={institution.updatedByUser.id} size={20} />
+                  Modifié par {institution.updatedByUser.name}
+                </span>
+              )}
+            </div>
+            <button className="btn secondary" onClick={startEdit}>
               Modifier les infos
             </button>
           </div>
@@ -407,6 +422,12 @@ function ContactsSection({ institution, reload }: { institution: InstitutionDeta
                   <div className="muted" style={{ fontSize: 12.5 }}>
                     {c.email ?? ""} {c.phone ? `· ${c.phone}` : ""}
                   </div>
+                  {c.createdByUser && (
+                    <span className="avatar-name muted" style={{ fontSize: 11.5, marginTop: 3 }}>
+                      <Avatar name={c.createdByUser.name} id={c.createdByUser.id} size={16} />
+                      Ajouté par {c.createdByUser.name}
+                    </span>
+                  )}
                 </div>
                 <button
                   className="btn danger"
@@ -540,9 +561,18 @@ function ActivitiesSection({ institution, reload }: { institution: InstitutionDe
               </strong>
               <span className="muted">{new Date(a.scheduledAt).toLocaleString("fr-FR")}</span>
             </div>
-            <div className="muted" style={{ fontSize: 12.5 }}>
+            <div className="muted avatar-name" style={{ fontSize: 12.5 }}>
               {a.contact && <>Avec {a.contact.name} ({PERSONA_LABELS[a.contact.role]}) · </>}
-              Assigné à {a.assignedToUser?.name ?? "—"}
+              Assigné à
+              {a.assignedToUser ? (
+                <>
+                  <Avatar name={a.assignedToUser.name} id={a.assignedToUser.id} size={16} />
+                  {a.assignedToUser.name}
+                </>
+              ) : (
+                " —"
+              )}
+              {a.createdByUser && <> · Créé par {a.createdByUser.name}</>}
             </div>
             {a.notes && <div style={{ fontSize: 13 }}>{a.notes}</div>}
 

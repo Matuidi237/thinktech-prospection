@@ -77,14 +77,23 @@ model User {
   email        String   @unique
   passwordHash String
   name         String
+  firstName    String?
+  lastName     String?
+  position     String?
+  phone        String?
   role         Role     @default(COMMERCIAL)
   active       Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  activities        Activity[] @relation("ActivityCreatedBy")
+  activities         Activity[] @relation("ActivityCreatedBy")
+  updatedActivities  Activity[] @relation("ActivityUpdatedBy")
   assignedActivities Activity[] @relation("ActivityAssignedTo")
   ownedInstitutions  Institution[]
+  createdInstitutions Institution[] @relation("InstitutionCreatedBy")
+  updatedInstitutions Institution[] @relation("InstitutionUpdatedBy")
+  createdContacts     Contact[]     @relation("ContactCreatedBy")
+  updatedContacts     Contact[]     @relation("ContactUpdatedBy")
 }
 
 model Institution {
@@ -99,6 +108,10 @@ model Institution {
   pipelineStage        PipelineStage @default(PROSPECT)
   ownerUserId          String?
   owner                User?         @relation(fields: [ownerUserId], references: [id], onDelete: SetNull)
+  createdByUserId      String?
+  createdByUser        User?         @relation("InstitutionCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  updatedByUserId      String?
+  updatedByUser        User?         @relation("InstitutionUpdatedBy", fields: [updatedByUserId], references: [id], onDelete: SetNull)
   createdAt            DateTime      @default(now())
   updatedAt            DateTime      @updatedAt
 
@@ -123,6 +136,10 @@ model Contact {
   email         String?
   phone         String?
   notes         String?
+  createdByUserId String?
+  createdByUser   User?  @relation("ContactCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  updatedByUserId String?
+  updatedByUser   User?  @relation("ContactUpdatedBy", fields: [updatedByUserId], references: [id], onDelete: SetNull)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -146,6 +163,8 @@ model Activity {
   outcome          ActivityOutcome?
   createdByUserId  String?
   createdByUser    User?            @relation("ActivityCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  updatedByUserId  String?
+  updatedByUser    User?            @relation("ActivityUpdatedBy", fields: [updatedByUserId], references: [id], onDelete: SetNull)
   assignedToUserId String?
   assignedToUser   User?            @relation("ActivityAssignedTo", fields: [assignedToUserId], references: [id], onDelete: SetNull)
   createdAt        DateTime         @default(now())

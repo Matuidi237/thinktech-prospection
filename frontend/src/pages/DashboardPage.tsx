@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../AuthContext";
+import Avatar from "../components/Avatar";
 import {
   ACTIVITY_OUTCOME_LABELS,
   ACTIVITY_OUTCOMES,
@@ -206,8 +207,16 @@ function ActionItemRow({ activity, overdue, onDone }: { activity: Activity; over
             {new Date(activity.scheduledAt).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })}
             {overdue && <span style={{ color: "var(--color-danger)", fontWeight: 600 }}> · en retard</span>}
           </div>
-          <div className="muted" style={{ fontSize: 12 }}>
-            Assigné à {activity.assignedToUser?.name ?? "—"}
+          <div className="muted avatar-name" style={{ fontSize: 12 }}>
+            Assigné à
+            {activity.assignedToUser ? (
+              <>
+                <Avatar name={activity.assignedToUser.name} id={activity.assignedToUser.id} size={16} />
+                {activity.assignedToUser.name}
+              </>
+            ) : (
+              " —"
+            )}
           </div>
         </div>
         {!completing && (

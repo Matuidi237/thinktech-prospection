@@ -40,7 +40,7 @@ activitiesRouter.get("/", async (req, res) => {
   const activities = await prisma.activity.findMany({
     where,
     orderBy: { scheduledAt: "asc" },
-    include: { institution: true, contact: true, assignedToUser: true },
+    include: { institution: true, contact: true, assignedToUser: true, createdByUser: true, updatedByUser: true },
   });
   res.json(activities);
 });
@@ -56,7 +56,7 @@ activitiesRouter.get("/planning", async (req, res) => {
   const activities = await prisma.activity.findMany({
     where,
     orderBy: { scheduledAt: "asc" },
-    include: { institution: true, contact: true, assignedToUser: true },
+    include: { institution: true, contact: true, assignedToUser: true, createdByUser: true, updatedByUser: true },
   });
   res.json(activities);
 });
@@ -64,7 +64,7 @@ activitiesRouter.get("/planning", async (req, res) => {
 activitiesRouter.get("/:id", async (req, res) => {
   const activity = await prisma.activity.findUnique({
     where: { id: req.params.id },
-    include: { institution: true, contact: true, assignedToUser: true },
+    include: { institution: true, contact: true, assignedToUser: true, createdByUser: true, updatedByUser: true },
   });
   if (!activity) return res.status(404).json({ error: "Activité introuvable." });
   res.json(activity);
@@ -80,6 +80,7 @@ activitiesRouter.post("/", async (req, res) => {
       data: {
         ...parsed.data,
         createdByUserId: req.user?.userId,
+        updatedByUserId: req.user?.userId,
         assignedToUserId: parsed.data.assignedToUserId ?? req.user?.userId,
       },
     });
@@ -95,7 +96,10 @@ activitiesRouter.put("/:id", async (req, res) => {
     return res.status(400).json({ error: "Données invalides.", details: parsed.error.flatten() });
   }
   try {
-    const activity = await prisma.activity.update({ where: { id: req.params.id }, data: parsed.data });
+    const activity = await prisma.activity.update({
+      where: { id: req.params.id },
+      data: { ...parsed.data, updatedByUserId: req.user?.userId },
+    });
     res.json(activity);
   } catch (err) {
     res.status(400).json({ error: "Impossible de modifier l'activité.", details: String(err) });
@@ -110,7 +114,12 @@ activitiesRouter.patch("/:id/complete", async (req, res) => {
   try {
     const activity = await prisma.activity.update({
       where: { id: req.params.id },
-      data: { completedAt: new Date(), outcome: parsed.data.outcome, notes: parsed.data.notes ?? undefined },
+      data: {
+        completedAt: new Date(),
+        outcome: parsed.data.outcome,
+        notes: parsed.data.notes ?? undefined,
+        updatedByUserId: req.user?.userId,
+      },
     });
     res.json(activity);
   } catch (err) {
@@ -122,7 +131,7 @@ activitiesRouter.patch("/:id/reopen", async (req, res) => {
   try {
     const activity = await prisma.activity.update({
       where: { id: req.params.id },
-      data: { completedAt: null, outcome: null },
+      data: { completedAt: null, outcome: null, updatedByUserId: req.user?.userId },
     });
     res.json(activity);
   } catch (err) {

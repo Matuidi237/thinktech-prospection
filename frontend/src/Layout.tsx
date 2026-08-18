@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import { ROLE_LABELS } from "./api/api";
+import Avatar from "./components/Avatar";
 
 const PAGE_TITLES: Record<string, string> = {
   "/": "Tableau de bord",
@@ -10,6 +11,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/planning": "Planning des visites",
   "/bibliotheque": "Angles & Matériel",
   "/equipe": "Équipe & accès",
+  "/profil": "Mon profil",
 };
 
 export default function Layout() {
@@ -63,10 +65,13 @@ export default function Layout() {
 
         <div className="sidebar-footer">
           {user && (
-            <div className="sidebar-user">
-              <div className="sidebar-user-name">{user.name}</div>
-              <div className="sidebar-user-role">{ROLE_LABELS[user.role]}</div>
-            </div>
+            <Link to="/profil" className="sidebar-user" onClick={() => setMenuOpen(false)}>
+              <Avatar name={user.name} id={user.id} size={32} />
+              <div>
+                <div className="sidebar-user-name">{user.name}</div>
+                <div className="sidebar-user-role">{ROLE_LABELS[user.role]}</div>
+              </div>
+            </Link>
           )}
           <button onClick={handleLogout}>Se déconnecter</button>
         </div>

@@ -63,6 +63,11 @@ export async function login(email: string, password: string) {
 }
 
 export const fetchMe = () => authedJson<CurrentUser>("/api/auth/me");
+export const updateMyProfile = (
+  data: Partial<{ firstName: string | null; lastName: string | null; position: string | null; email: string; phone: string | null }>
+) => authedJson<CurrentUser>("/api/auth/me", { method: "PUT", body: JSON.stringify(data) });
+export const changeMyPassword = (data: { currentPassword: string; newPassword: string }) =>
+  authedJson<{ ok: true }>("/api/auth/me/password", { method: "PUT", body: JSON.stringify(data) });
 
 // --- Types ---
 
@@ -73,7 +78,16 @@ export const ROLE_LABELS: Record<Role, string> = {
   COMMERCIAL: "Commercial",
 };
 
-export type CurrentUser = { id: string; name: string; email: string; role: Role };
+export type CurrentUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  firstName?: string | null;
+  lastName?: string | null;
+  position?: string | null;
+  phone?: string | null;
+};
 export type UserAccount = CurrentUser & { active: boolean; createdAt: string };
 export type UserDirectoryEntry = { id: string; name: string; role: Role };
 
@@ -162,6 +176,8 @@ export const ACADEMIC_LEVEL_LABELS: Record<AcademicLevel, string> = {
   M2: "Master 2 (M2)",
 };
 
+export type UserRef = { id: string; name: string };
+
 export type Institution = {
   id: string;
   name: string;
@@ -173,7 +189,9 @@ export type Institution = {
   notes?: string | null;
   pipelineStage: PipelineStage;
   ownerUserId?: string | null;
-  owner?: { id: string; name: string } | null;
+  owner?: UserRef | null;
+  createdByUser?: UserRef | null;
+  updatedByUser?: UserRef | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -194,6 +212,8 @@ export type Contact = {
   email?: string | null;
   phone?: string | null;
   notes?: string | null;
+  createdByUser?: UserRef | null;
+  updatedByUser?: UserRef | null;
 };
 
 export type Activity = {
@@ -209,7 +229,9 @@ export type Activity = {
   completedAt?: string | null;
   outcome?: ActivityOutcome | null;
   assignedToUserId?: string | null;
-  assignedToUser?: { id: string; name: string } | null;
+  assignedToUser?: UserRef | null;
+  createdByUser?: UserRef | null;
+  updatedByUser?: UserRef | null;
 };
 
 export type SalesAngle = {

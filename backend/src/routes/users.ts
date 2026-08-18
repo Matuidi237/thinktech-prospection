@@ -22,8 +22,30 @@ const updateUserSchema = z.object({
   password: z.string().min(4).optional(),
 });
 
-function toPublicUser(u: { id: string; email: string; name: string; role: string; active: boolean; createdAt: Date }) {
-  return { id: u.id, email: u.email, name: u.name, role: u.role, active: u.active, createdAt: u.createdAt };
+function toPublicUser(u: {
+  id: string;
+  email: string;
+  name: string;
+  firstName: string | null;
+  lastName: string | null;
+  position: string | null;
+  phone: string | null;
+  role: string;
+  active: boolean;
+  createdAt: Date;
+}) {
+  return {
+    id: u.id,
+    email: u.email,
+    name: u.name,
+    firstName: u.firstName,
+    lastName: u.lastName,
+    position: u.position,
+    phone: u.phone,
+    role: u.role,
+    active: u.active,
+    createdAt: u.createdAt,
+  };
 }
 
 usersRouter.get("/directory", async (_req, res) => {

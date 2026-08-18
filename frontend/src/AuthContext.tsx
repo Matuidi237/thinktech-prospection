@@ -8,6 +8,7 @@ type AuthContextValue = {
   isAdmin: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
+  setUser: (user: CurrentUser) => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -46,7 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, user, userLoading, isAdmin: user?.role === "ADMIN", login, logout }}>
+    <AuthContext.Provider value={{ isAuthenticated, user, userLoading, isAdmin: user?.role === "ADMIN", login, logout, setUser }}>
       {children}
     </AuthContext.Provider>
   );

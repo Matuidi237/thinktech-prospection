@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Avatar from "../components/Avatar";
 import {
   DIGITALIZATION_LEVELS,
   DIGITALIZATION_LEVEL_LABELS,
@@ -158,10 +159,16 @@ export default function PipelinePage() {
                     <div className="kanban-card-title" onClick={() => navigate(`/institutions/${inst.id}`)}>
                       {inst.name}
                     </div>
-                    <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>
+                    <div className="muted avatar-name" style={{ fontSize: 12, marginBottom: 8 }}>
                       {inst.city}
                       {inst.studentCountEstimate ? ` · ~${inst.studentCountEstimate} étudiants` : ""}
-                      {inst.owner ? ` · ${inst.owner.name}` : ""}
+                      {inst.owner && (
+                        <>
+                          {" · "}
+                          <Avatar name={inst.owner.name} id={inst.owner.id} size={16} />
+                          {inst.owner.name}
+                        </>
+                      )}
                     </div>
                     <select
                       value={inst.pipelineStage}

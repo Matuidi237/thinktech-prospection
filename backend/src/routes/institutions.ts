@@ -49,7 +49,11 @@ institutionsRouter.get("/", async (req, res) => {
   const institutions = await prisma.institution.findMany({
     where,
     orderBy: { name: "asc" },
-    include: { owner: { select: { id: true, name: true } } },
+    include: {
+      owner: { select: { id: true, name: true } },
+      createdByUser: { select: { id: true, name: true } },
+      updatedByUser: { select: { id: true, name: true } },
+    },
   });
   res.json(institutions);
 });
@@ -70,13 +74,28 @@ institutionsRouter.get("/:id", async (req, res) => {
   const institution = await prisma.institution.findUnique({
     where: { id: req.params.id },
     include: {
-      contacts: true,
-      activities: { orderBy: { scheduledAt: "desc" }, include: { contact: true, assignedToUser: true } },
+      contacts: {
+        include: {
+          createdByUser: { select: { id: true, name: true } },
+          updatedByUser: { select: { id: true, name: true } },
+        },
+      },
+      activities: {
+        orderBy: { scheduledAt: "desc" },
+        include: {
+          contact: true,
+          assignedToUser: { select: { id: true, name: true } },
+          createdByUser: { select: { id: true, name: true } },
+          updatedByUser: { select: { id: true, name: true } },
+        },
+      },
       salesAngles: true,
       materialItems: true,
       acquisitionCosts: { orderBy: { incurredAt: "desc" } },
       tuitionFees: true,
       owner: { select: { id: true, name: true } },
+      createdByUser: { select: { id: true, name: true } },
+      updatedByUser: { select: { id: true, name: true } },
     },
   });
   if (!institution) return res.status(404).json({ error: "Établissement introuvable." });
@@ -89,7 +108,9 @@ institutionsRouter.post("/", async (req, res) => {
     return res.status(400).json({ error: "Données invalides.", details: parsed.error.flatten() });
   }
   try {
-    const institution = await prisma.institution.create({ data: parsed.data });
+    const institution = await prisma.institution.create({
+      data: { ...parsed.data, createdByUserId: req.user?.userId, updatedByUserId: req.user?.userId },
+    });
     res.status(201).json(institution);
   } catch (err) {
     res.status(400).json({ error: "Impossible de créer l'établissement.", details: String(err) });
@@ -104,7 +125,7 @@ institutionsRouter.put("/:id", async (req, res) => {
   try {
     const institution = await prisma.institution.update({
       where: { id: req.params.id },
-      data: parsed.data,
+      data: { ...parsed.data, updatedByUserId: req.user?.userId },
     });
     res.json(institution);
   } catch (err) {
@@ -120,7 +141,7 @@ institutionsRouter.patch("/:id/stage", async (req, res) => {
   try {
     const institution = await prisma.institution.update({
       where: { id: req.params.id },
-      data: { pipelineStage: parsed.data.pipelineStage },
+      data: { pipelineStage: parsed.data.pipelineStage, updatedByUserId: req.user?.userId },
     });
     res.json(institution);
   } catch (err) {

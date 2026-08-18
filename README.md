@@ -11,6 +11,8 @@ Outil interne de ThinkTech Solutions pour planifier et suivre la prospection com
 - **Planning** : liste chronologique de toutes les activités planifiées, tous établissements confondus.
 - **Bibliothèque** : gestion des modèles réutilisables d'angles d'attaque et de matériel, par persona.
 - **Équipe & accès** (admin) : gestion des comptes commerciaux, rôles, activation/désactivation.
+- **Mon profil** : chaque utilisateur peut compléter son prénom/nom/poste/téléphone/identifiant et changer son mot de passe.
+- **Traçabilité** : établissements, contacts et activités affichent qui les a ajoutés/modifiés (avatar + nom), en plus de l'assignation des tâches.
 
 ### Rôles
 

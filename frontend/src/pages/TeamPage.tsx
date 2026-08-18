@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useAuth } from "../AuthContext";
+import Avatar from "../components/Avatar";
 import {
   ROLES,
   ROLE_LABELS,
@@ -132,7 +133,12 @@ export default function TeamPage() {
             <tbody>
               {users.map((u) => (
                 <tr key={u.id}>
-                  <td>{u.name}{u.id === currentUser?.id ? " (vous)" : ""}</td>
+                  <td>
+                    <span className="avatar-name">
+                      <Avatar name={u.name} id={u.id} />
+                      {u.name}{u.id === currentUser?.id ? " (vous)" : ""}
+                    </span>
+                  </td>
                   <td>{u.email}</td>
                   <td>
                     <select value={u.role} onChange={(e) => handleRoleChange(u, e.target.value as Role)} disabled={u.id === currentUser?.id}>

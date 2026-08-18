@@ -1,0 +1,214 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  COMMERCIAL
+}
+
+enum PipelineStage {
+  PROSPECT
+  PREMIER_CONTACT
+  RDV_DSI
+  RDV_DAA
+  RDV_DIRECTION
+  PROPOSITION
+  NEGOCIATION
+  GAGNE
+  PERDU
+}
+
+enum Persona {
+  DSI
+  DIRECTION_AFFAIRES_ACADEMIQUES
+  DIRECTION_GENERALE
+  AUTRE
+}
+
+enum ActivityType {
+  APPEL
+  EMAIL
+  REUNION
+  DEMO
+  RELANCE
+  AUTRE
+}
+
+enum CostCategory {
+  DEPLACEMENT
+  TEMPS
+  MATERIEL_DEMO
+  REPAS
+  AUTRE
+}
+
+enum DigitalizationLevel {
+  AUCUNE
+  FAIBLE
+  INTERMEDIAIRE
+  AVANCEE
+}
+
+enum AcademicLevel {
+  L1
+  L2
+  L3
+  M1
+  M2
+}
+
+enum ActivityOutcome {
+  POSITIF
+  A_RELANCER
+  SANS_REPONSE
+  REPORTE
+  NEGATIF
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(COMMERCIAL)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  activities        Activity[] @relation("ActivityCreatedBy")
+  assignedActivities Activity[] @relation("ActivityAssignedTo")
+  ownedInstitutions  Institution[]
+}
+
+model Institution {
+  id                   String        @id @default(uuid())
+  name                 String
+  city                 String        @default("Douala")
+  address              String?
+  website              String?
+  studentCountEstimate Int?
+  digitalizationLevel  DigitalizationLevel?
+  notes                String?
+  pipelineStage        PipelineStage @default(PROSPECT)
+  ownerUserId          String?
+  owner                User?         @relation(fields: [ownerUserId], references: [id], onDelete: SetNull)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  contacts          Contact[]
+  activities        Activity[]
+  salesAngles       SalesAngle[]
+  materialItems     MaterialItem[]
+  acquisitionCosts  AcquisitionCost[]
+  tuitionFees       TuitionFee[]
+
+  @@index([pipelineStage])
+  @@index([city])
+  @@index([ownerUserId])
+}
+
+model Contact {
+  id            String   @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  name          String
+  role          Persona
+  email         String?
+  phone         String?
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  activities Activity[]
+
+  @@index([institutionId])
+  @@index([role])
+}
+
+model Activity {
+  id               String           @id @default(uuid())
+  institutionId    String
+  institution      Institution      @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  contactId        String?
+  contact          Contact?         @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  type             ActivityType
+  subject          String
+  notes            String?
+  scheduledAt      DateTime
+  completedAt      DateTime?
+  outcome          ActivityOutcome?
+  createdByUserId  String?
+  createdByUser    User?            @relation("ActivityCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  assignedToUserId String?
+  assignedToUser   User?            @relation("ActivityAssignedTo", fields: [assignedToUserId], references: [id], onDelete: SetNull)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([institutionId])
+  @@index([scheduledAt])
+  @@index([assignedToUserId])
+}
+
+model SalesAngle {
+  id            String       @id @default(uuid())
+  institutionId String?
+  institution   Institution? @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  persona       Persona
+  title         String
+  description   String?
+  isTemplate    Boolean      @default(false)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([institutionId])
+  @@index([persona])
+}
+
+model MaterialItem {
+  id            String       @id @default(uuid())
+  institutionId String?
+  institution   Institution? @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  persona       Persona?
+  name          String
+  description   String?
+  isTemplate    Boolean      @default(false)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([institutionId])
+  @@index([persona])
+}
+
+model TuitionFee {
+  id            String        @id @default(uuid())
+  institutionId String
+  institution   Institution   @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  level         AcademicLevel
+  amountXAF     Int
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@unique([institutionId, level])
+  @@index([institutionId])
+}
+
+model AcquisitionCost {
+  id            String       @id @default(uuid())
+  institutionId String
+  institution   Institution  @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  category      CostCategory
+  description   String?
+  amountXAF     Int
+  incurredAt    DateTime
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([institutionId])
+}

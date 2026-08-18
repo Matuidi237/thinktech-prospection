@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: prospection-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - prospection_pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: prospection-backend
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ORIGIN: ${FRONTEND_URL}
+      PORT: 4501
+    networks:
+      - default
+      - webproxy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${API_URL}
+    container_name: prospection-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    networks:
+      - webproxy
+
+volumes:
+  prospection_pgdata:
+
+networks:
+  webproxy:
+    external: true

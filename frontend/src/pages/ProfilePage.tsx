@@ -66,7 +66,7 @@ export default function ProfilePage() {
       <div className="card">
         <h3 style={{ marginBottom: 14 }}>Informations personnelles</h3>
         {profileError && <div className="login-error">{profileError}</div>}
-        {profileSaved && <p className="muted" style={{ color: "var(--color-primary)" }}>Profil mis à jour.</p>}
+        {profileSaved && <p className="muted" style={{ color: "var(--color-success)" }}>Profil mis à jour.</p>}
         <form onSubmit={handleSaveProfile} style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
           <div className="form-field" style={{ marginBottom: 0, flex: "1 1 200px" }}>
             <label>Prénom</label>
@@ -97,7 +97,7 @@ export default function ProfilePage() {
       <div className="card">
         <h3 style={{ marginBottom: 14 }}>Changer de mot de passe</h3>
         {passwordError && <div className="login-error">{passwordError}</div>}
-        {passwordSaved && <p className="muted" style={{ color: "var(--color-primary)" }}>Mot de passe mis à jour.</p>}
+        {passwordSaved && <p className="muted" style={{ color: "var(--color-success)" }}>Mot de passe mis à jour.</p>}
         <form onSubmit={handleChangePassword} style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
           <div className="form-field" style={{ marginBottom: 0, flex: "1 1 200px" }}>
             <label>Mot de passe actuel</label>

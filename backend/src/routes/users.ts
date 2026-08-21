@@ -33,6 +33,7 @@ function toPublicUser(u: {
   role: string;
   active: boolean;
   createdAt: Date;
+  lastLoginAt: Date | null;
 }) {
   return {
     id: u.id,
@@ -43,6 +44,7 @@ function toPublicUser(u: {
     position: u.position,
     phone: u.phone,
     role: u.role,
+    lastLoginAt: u.lastLoginAt,
     active: u.active,
     createdAt: u.createdAt,
   };

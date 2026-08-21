@@ -12,6 +12,21 @@ import {
   updateUser,
 } from "../api/api";
 
+function formatLastLogin(value: string | null) {
+  if (!value) return "Jamais connecté";
+  const date = new Date(value);
+  const diffMs = Date.now() - date.getTime();
+  const diffMin = Math.round(diffMs / 60000);
+  if (diffMin < 1) return "À l'instant";
+  if (diffMin < 60) return `Il y a ${diffMin} min`;
+  const diffH = Math.round(diffMin / 60);
+  if (diffH < 24) return `Il y a ${diffH} h`;
+  const diffDays = Math.round(diffH / 24);
+  if (diffDays === 1) return "Hier";
+  if (diffDays < 7) return `Il y a ${diffDays} j`;
+  return date.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+}
+
 export default function TeamPage() {
   const { user: currentUser } = useAuth();
   const [users, setUsers] = useState<UserAccount[]>([]);
@@ -127,6 +142,7 @@ export default function TeamPage() {
                 <th>Identifiant</th>
                 <th>Rôle</th>
                 <th>Statut</th>
+                <th>Dernière connexion</th>
                 <th></th>
               </tr>
             </thead>
@@ -150,6 +166,7 @@ export default function TeamPage() {
                   <td>
                     <span className="badge">{u.active ? "Actif" : "Désactivé"}</span>
                   </td>
+                  <td className="muted">{formatLastLogin(u.lastLoginAt)}</td>
                   <td style={{ display: "flex", gap: 6 }}>
                     <button className="btn secondary" onClick={() => handleToggleActive(u)} disabled={u.id === currentUser?.id}>
                       {u.active ? "Désactiver" : "Réactiver"}

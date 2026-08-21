@@ -63,6 +63,8 @@ authRouter.post("/login", async (req, res) => {
     return res.status(401).json({ error: "Email ou mot de passe incorrect." });
   }
 
+  await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+
   const token = signToken({ userId: user.id, email: user.email, role: user.role });
   res.json({ token, user: toPublicUser(user) });
 });

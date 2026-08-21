@@ -88,7 +88,7 @@ export type CurrentUser = {
   position?: string | null;
   phone?: string | null;
 };
-export type UserAccount = CurrentUser & { active: boolean; createdAt: string };
+export type UserAccount = CurrentUser & { active: boolean; createdAt: string; lastLoginAt: string | null };
 export type UserDirectoryEntry = { id: string; name: string; role: Role };
 
 export const PIPELINE_STAGES = [

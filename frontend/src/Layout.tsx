@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-do
 import { useAuth } from "./AuthContext";
 import { ROLE_LABELS } from "./api/api";
 import Avatar from "./components/Avatar";
+import NotificationBell from "./components/NotificationBell";
 
 const PAGE_TITLES: Record<string, string> = {
   "/": "Tableau de bord",
@@ -86,6 +87,9 @@ export default function Layout() {
           </button>
           <img src="/logo.svg" alt="ThinkTech Solutions" className="topbar-logo" />
           <h1>{title}</h1>
+          <div style={{ marginLeft: "auto" }}>
+            <NotificationBell />
+          </div>
         </header>
         <main>
           <Outlet />

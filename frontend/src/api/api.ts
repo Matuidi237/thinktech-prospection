@@ -209,6 +209,7 @@ export type Contact = {
   institutionId: string;
   name: string;
   role: Persona;
+  jobTitle?: string | null;
   email?: string | null;
   phone?: string | null;
   notes?: string | null;

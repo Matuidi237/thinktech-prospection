@@ -10,6 +10,7 @@ const contactSchema = z.object({
   institutionId: z.string().min(1),
   name: z.string().min(1),
   role: z.enum(personas),
+  jobTitle: z.string().optional().nullable(),
   email: z.string().email().optional().nullable().or(z.literal("")),
   phone: z.string().optional().nullable(),
   notes: z.string().optional().nullable(),

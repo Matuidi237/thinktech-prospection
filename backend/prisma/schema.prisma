@@ -134,6 +134,7 @@ model Contact {
   institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
   name          String
   role          Persona
+  jobTitle      String?
   email         String?
   phone         String?
   notes         String?

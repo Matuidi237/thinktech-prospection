@@ -38,6 +38,7 @@ import {
   fetchMaterials,
   fetchUserDirectory,
   saveTuitionFee,
+  updateContact,
   updateInstitution,
   updateInstitutionStage,
 } from "../api/api";
@@ -354,14 +355,17 @@ function ContactsSection({ institution, reload }: { institution: InstitutionDeta
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState("");
   const [role, setRole] = useState<Persona>("DSI");
+  const [jobTitle, setJobTitle] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
-    await createContact({ institutionId: institution.id, name, role, email: email || null, phone: phone || null });
+    await createContact({ institutionId: institution.id, name, role, jobTitle: jobTitle || null, email: email || null, phone: phone || null });
     setName("");
+    setJobTitle("");
     setEmail("");
     setPhone("");
     setShowForm(false);
@@ -394,6 +398,10 @@ function ContactsSection({ institution, reload }: { institution: InstitutionDeta
             </select>
           </div>
           <div className="form-field" style={{ marginBottom: 0 }}>
+            <label>Poste</label>
+            <input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="Ex: Responsable informatique" />
+          </div>
+          <div className="form-field" style={{ marginBottom: 0 }}>
             <label>Email</label>
             <input value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
@@ -415,36 +423,107 @@ function ContactsSection({ institution, reload }: { institution: InstitutionDeta
             <div className="badge" style={{ marginBottom: 6 }}>
               {PERSONA_LABELS[persona]}
             </div>
-            {contacts.map((c) => (
-              <div key={c.id} style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, padding: "6px 0", borderBottom: "1px solid var(--color-border)" }}>
-                <div>
-                  <strong>{c.name}</strong>
-                  <div className="muted" style={{ fontSize: 12.5 }}>
-                    {c.email ?? ""} {c.phone ? `· ${c.phone}` : ""}
+            {contacts.map((c) =>
+              editingId === c.id ? (
+                <ContactEditForm key={c.id} contact={c} onCancel={() => setEditingId(null)} onSaved={() => { setEditingId(null); reload(); }} />
+              ) : (
+                <div key={c.id} style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, padding: "6px 0", borderBottom: "1px solid var(--color-border)" }}>
+                  <div>
+                    <strong>{c.name}</strong>
+                    {c.jobTitle && <span className="muted"> — {c.jobTitle}</span>}
+                    <div className="muted" style={{ fontSize: 12.5 }}>
+                      {c.email ?? ""} {c.phone ? `· ${c.phone}` : ""}
+                    </div>
+                    {c.createdByUser && (
+                      <span className="avatar-name muted" style={{ fontSize: 11.5, marginTop: 3 }}>
+                        <Avatar name={c.createdByUser.name} id={c.createdByUser.id} size={16} />
+                        Ajouté par {c.createdByUser.name}
+                      </span>
+                    )}
                   </div>
-                  {c.createdByUser && (
-                    <span className="avatar-name muted" style={{ fontSize: 11.5, marginTop: 3 }}>
-                      <Avatar name={c.createdByUser.name} id={c.createdByUser.id} size={16} />
-                      Ajouté par {c.createdByUser.name}
-                    </span>
-                  )}
+                  <div style={{ display: "flex", gap: 6, alignItems: "flex-start" }}>
+                    <button className="btn secondary" onClick={() => setEditingId(c.id)}>
+                      Modifier
+                    </button>
+                    <button
+                      className="btn danger"
+                      onClick={async () => {
+                        await deleteContact(c.id);
+                        reload();
+                      }}
+                    >
+                      Supprimer
+                    </button>
+                  </div>
                 </div>
-                <button
-                  className="btn danger"
-                  onClick={async () => {
-                    await deleteContact(c.id);
-                    reload();
-                  }}
-                >
-                  Supprimer
-                </button>
-              </div>
-            ))}
+              )
+            )}
           </div>
         );
       })}
       {institution.contacts.length === 0 && <p className="muted">Aucun contact enregistré.</p>}
     </div>
+  );
+}
+
+function ContactEditForm({
+  contact,
+  onCancel,
+  onSaved,
+}: {
+  contact: InstitutionDetail["contacts"][number];
+  onCancel: () => void;
+  onSaved: () => void;
+}) {
+  const [name, setName] = useState(contact.name);
+  const [role, setRole] = useState<Persona>(contact.role);
+  const [jobTitle, setJobTitle] = useState(contact.jobTitle ?? "");
+  const [email, setEmail] = useState(contact.email ?? "");
+  const [phone, setPhone] = useState(contact.phone ?? "");
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!name.trim()) return;
+    await updateContact(contact.id, { name, role, jobTitle: jobTitle || null, email: email || null, phone: phone || null });
+    onSaved();
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      style={{ display: "flex", gap: 10, flexWrap: "wrap", padding: "10px 0", borderBottom: "1px solid var(--color-border)" }}
+    >
+      <div className="form-field" style={{ marginBottom: 0 }}>
+        <label>Nom</label>
+        <input value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+      </div>
+      <div className="form-field" style={{ marginBottom: 0 }}>
+        <label>Persona</label>
+        <select value={role} onChange={(e) => setRole(e.target.value as Persona)}>
+          {PERSONAS.map((p) => (
+            <option key={p} value={p}>
+              {PERSONA_LABELS[p]}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="form-field" style={{ marginBottom: 0 }}>
+        <label>Poste</label>
+        <input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="Ex: Responsable informatique" />
+      </div>
+      <div className="form-field" style={{ marginBottom: 0 }}>
+        <label>Email</label>
+        <input value={email} onChange={(e) => setEmail(e.target.value)} />
+      </div>
+      <div className="form-field" style={{ marginBottom: 0 }}>
+        <label>Téléphone</label>
+        <input value={phone} onChange={(e) => setPhone(e.target.value)} />
+      </div>
+      <div style={{ display: "flex", gap: 6, alignItems: "flex-end" }}>
+        <button className="btn" type="submit">Enregistrer</button>
+        <button className="btn secondary" type="button" onClick={onCancel}>Annuler</button>
+      </div>
+    </form>
   );
 }
 
